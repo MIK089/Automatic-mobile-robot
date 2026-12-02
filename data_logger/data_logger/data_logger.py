@@ -17,8 +17,8 @@ import json
 import time, hmac, hashlib
 
 load_dotenv()  # Load environment variables from .env file
-HMAC_KEY = os.getenv("hmac_key")
-API_KEY = os.getenv("api_key")
+HMAC_KEY = "0be75af8567ae68a7d32efe23f33714d"
+API_KEY = "ei_38f0d9acb8bed68007e721764038df896eb971ce5733974c"
 URL = "https://ingestion.edgeimpulse.com/api/training/data"
 
 
@@ -32,8 +32,8 @@ class DataLogger(Node):
         self.target_position = None
         self.rows = []
         self.column_labels = None
-        self.pos_threshold = 0.25
-        # self.yaw_threshold = 0.10 
+        self.pos_threshold = 0.7
+        self.yaw_threshold = 0.10 
         self.done = False  
 
         # Start a separate thread to handle live terminal input
@@ -54,11 +54,10 @@ class DataLogger(Node):
         
 
 
-
     def read_keyboard_input(self):
         while rclpy.ok():
             try:
-                text = input("Enter target x,y,theta (m,m,deg): ").strip()
+                text = input("Enter target x,y,theta (cm,cm,deg): ").strip()
                 x, y, theta = map(float, text.split(','))
                 print(f'{text}')
             except ValueError:
@@ -68,7 +67,7 @@ class DataLogger(Node):
                 self.get_logger().error("stdin closed, keyboard input unavailable (are you using ros2 launch?)")
                 break
             with self.lock:
-                self.target_position = [x, y, np.radians(theta)]
+                self.target_position = [x/100, y/100, np.radians(theta)]
                 print(f"{self.target_position}")
             break  # Exit the loop after setting the target position
 
@@ -131,7 +130,7 @@ class DataLogger(Node):
             return
 
         if self.target_position is None:
-            self.get_logger().warn("No target set yet", throttle_duration_sec=5.0)
+            self.get_logger().warn("No target set yet", throttle_duration_sec=20.0)
             return
 
         processed_laserscan = self.process_laserscan(laser_msg)
@@ -149,7 +148,7 @@ class DataLogger(Node):
         self.rows.append(row)
 
         distance = math.hypot(relative_x, relative_y)
-        reached = distance < self.pos_threshold 
+        reached = (distance < self.pos_threshold) and (abs(velocity_x) < 0.05) and (abs(relative_orientation) < self.yaw_threshold)
             # and (self.yaw_threshold is None or abs(relative_orientation) < self.yaw_threshold)
 
         self.get_logger().info(f"rows={len(self.rows)} distance={distance:.2f} m",

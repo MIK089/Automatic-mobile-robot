@@ -11,7 +11,7 @@ class EncoderState(Node):
 
     def __init__(self):
         super().__init__('encoder_state')
-        self.declare_parameter('port', '/dev/serial/by-id/usb-Arduino__www.arduino.cc__Arduino_Uno_11427551267123716581-if00')# Adjust the port and baudrate as needed
+        self.declare_parameter('port', '/dev/serial/by-path/platform-fd500000.pcie-pci-0000:01:00.0-usb-0:1.2:1.0')# Adjust the port and baudrate as needed
         self.declare_parameter('baud', 115200)
 
         port = self.get_parameter('port').value
@@ -44,7 +44,7 @@ class EncoderState(Node):
                 if self.data[0] == 'ENCA' and len(self.data) == 10:
                     msg = JointState()
                     msg.header.stamp = self.get_clock().now().to_msg()
-                    msg.name = ['left_wheel_joint', 'right_wheel_joint']
+                    msg.name = ['right_wheel_joint', 'left_wheel_joint']
                     msg.position = [float(self.data[1]), float(self.data[6])]
                     msg.velocity = [float(self.data[3]), float(self.data[8])]
                     self.publisher.publish(msg)

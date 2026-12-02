@@ -25,6 +25,7 @@ def generate_launch_description():
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
+        respawn=True,
         parameters=[params]
     )
 
@@ -35,8 +36,9 @@ def generate_launch_description():
         output='screen',
         emulate_tty=True,
         namespace='',
+        respawn=True,
         parameters=[{
-            'port': '/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0',
+            'port': '/dev/serial/by-path/platform-fd500000.pcie-pci-0000:01:00.0-usb-0:1.1:1.0-port0',
             'frame_id': 'laser_frame',
             'ignore_array': "",
             'baudrate': 230400,
